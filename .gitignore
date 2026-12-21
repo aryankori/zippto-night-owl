@@ -1,0 +1,20 @@
+# Raw dataset: not committed. Place the files from zippto_night_owl_v1.1.zip
+# in data/raw/ (see data/raw/README.md).
+data/raw/*
+!data/raw/README.md
+
+# Cleaned tables are rebuilt by pipeline/run_m1.py.
+# (Day 4 plan: commit these so the hosted dashboard can read them.)
+data/clean/*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
