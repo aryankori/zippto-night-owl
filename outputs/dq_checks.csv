@@ -1,0 +1,19 @@
+check_name,expected,actual,passed
+every city spelling is in the mapping,0,0,True
+cleaned order city matches the city of its store,0,0,True
+every timestamp parsed,0,0,True
+timestamp format agrees with source_system (Z only on legacy_pos),0,0,True
+duplicate copies are identical once city and time are fixed,0,0,True
+order_id is unique in orders_clean,0,0,True
+"test markers agree (is_test, C_TEST_QA, T-prefixed id)",0,0,True
+no test customer left in orders_clean,0,0,True
+every refund links to a DELIVERED order,0,0,True
+no refund is larger than its order GMV,0,0,True
+at most one refund per order,0,0,True
+no orders 04:00 to 05:59 IST (stores closed; proves the UTC shift),0,0,True
+no night orders before launch on 28 Sep,0,0,True
+night orders only at night-enabled stores,0,0,True
+every delivered order has delivered_minutes,0,0,True
+every order customer exists in customers.csv,0,0,True
+every customer has an experiment group,0,0,True
+rows reconcile: raw - duplicates - tests - refunds = orders_clean,0,0,True

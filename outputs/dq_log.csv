@@ -1,0 +1,8 @@
+step,issue,fix,rows_affected,rows_before,rows_after,rows_removed
+00,Load raw orders.csv as text,No change; every column read as text,0,340249,340249,0
+01,"City spelled many ways (Bangalore, BLR, Bombay, Gurgaon, Hyd, lowercase, trailing spaces)","Trim, lowercase, map to 4 clean names",102359,340249,340249,0
+02,"legacy_pos rows stamped in UTC, app rows in IST",Add 5h30m to legacy_pos times so all are IST,102224,340249,340249,0
+03,"Same order_id appears twice (exact copies, or the same order from both systems)","Keep one row per order_id, after city and time are cleaned",3702,340249,336547,3702
+04,"QA test orders (is_test = True, customer C_TEST_QA, GMV Rs 1)",Drop them,900,336547,335647,900
+05,Refunds stored as negative rows with order_id ending in -R,"Move to refunds_clean (positive amount, linked by order_id)",10005,335647,325642,10005
+06,Columns still text; night/launch/week rules needed everywhere,"Cast types; add is_night, since_launch, week_no, refund_amount",0,325642,325642,0
