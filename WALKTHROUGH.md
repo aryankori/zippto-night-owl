@@ -156,6 +156,62 @@ The mapping join would return NULL for it and the check "every city spelling is
 in the mapping" would fail, so the pipeline stops instead of silently dropping
 or mislabelling those orders. I would add one row to the mapping table.
 
+## M2 and M3: unit economics and the questions (added 22 Dec)
+
+Run `python pipeline/run_m2_m3.py` after `run_m1.py`. It reads the clean tables,
+runs `sql/m2_unit_economics/` (4 steps and 8 checks), then one file per question
+in `sql/questions/` (Q1 to Q11; Q12 is the M4 experiment). Results are in
+`outputs/unit_economics.md` and `outputs/answers.md`.
+
+**The story in 30 seconds.** "Day orders earn Rs 97 each. Night orders lose
+Rs 22 each before refunds and Rs 34 after. A night order brings Rs 114 of net
+revenue, but the rider costs Rs 58 (against Rs 35 by day) and the night stores
+cost Rs 70 per order, because Rs 2.06 million of store cost is spread over only
+29,343 night orders. Bengaluru and Mumbai are close to break-even; Hyderabad and
+Gurugram lose about Rs 50 a night order."
+
+**Margin build-up, in this order:** GMV, minus discount, times 22% gross margin,
+plus delivery fee = net revenue; minus rider cost for the IST hour, minus Rs 7
+packaging, minus night store cost.
+
+**Judgement calls (write these down, they are in the SQL comments):**
+
+1. *Zero-order store-nights.* 16 night stores x 56 nights x Rs 2,300 =
+   Rs 2,060,800. A store-night with orders spreads its Rs 2,300 over those
+   orders. One with no delivered order would be spread over all night orders of
+   its city, so no rupee is dropped. In this data there are no empty store-nights
+   (every one has delivered orders), so that rule changes nothing today. The check
+   "cost charged to orders = total cost" proves nothing was lost.
+2. *Refunds.* The margin is shown twice. Q6 is defined without refunds, so Q6 uses
+   the before-refund margin. The after-refund margin subtracts the full refunded
+   amount from the order it belongs to (night or day by the original order time):
+   the customer got the money back and the goods are not returned. Night refunds
+   are heavier (2.72% of GMV against 1.81%), so refunds make night worse.
+3. *Delivered orders only.* Cancelled orders earn nothing and have no delivery
+   time, so they are out of every economics and on-time number.
+4. *Hour bands.* Night 00-04, early 06-10, midday 10-16, evening 16-22, late 22-24.
+   Stores are closed 04:00 to 05:59, so the early band starts at 06:00 in practice.
+
+**Answers (since launch, 28 Sep to 22 Nov):** Q1 316,981 delivered orders. Q3 night
+share 16.89%. Q4 AOV Rs 475.08 night, Rs 575.30 day. Q5 on time 80.31% night,
+66.58% day. Q6 margin Rs -21.52 night, Rs 97.17 day. Q7 Hyderabad is worst
+(Rs -52.14 per night order). Q8 night repeat rate 85.72%. Q9 refund rate 2.72%
+night, 1.81% day. Q10 3,702 duplicates. Q11 102,224 UTC rows.
+
+**How I checked it.** The margin, per-city night margin, refund totals and repeat
+rate were recomputed in pandas, outside the SQL, and match to the paisa. Q10 is
+computed from the raw file (rows minus distinct order_id) and equals the M1 log.
+
+**Questions the examiner may ask.**
+- *Why are night orders negative when on-time is better?* Night is faster (80% on
+  time) but costs more: rider Rs 58 vs Rs 35 and Rs 70 of store cost per order.
+  Volume is too low to cover Rs 2,300 per store per night.
+- *Would more volume fix it?* Partly. Fixed store cost per order falls as volume
+  rises, but even with zero store cost a night order earns Rs 48.7 before refunds,
+  and the free delivery offer gives up Rs 25 per order. M4 tests this.
+- *Is the Rs 2,300 charge fair?* It is the cost sheet's own rule, applied to every
+  night-enabled store and night, including quiet ones.
+
 ## Run it yourself (Windows)
 
 ```powershell

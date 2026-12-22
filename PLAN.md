@@ -11,10 +11,10 @@ Mandatory items only score if they work on the live link.
 ## Day 1, Tue 22 Dec: M1 (12 pts), done
 - [x] Cleaning pipeline, 7 steps, 18 checks, data quality log
 - [x] Q1 = 316,981, Q10 = 3,702, Q11 = 102,224 (numbers ready; SQL files on day 2)
-- [ ] Read WALKTHROUGH.md and run the pipeline on your laptop
-- [ ] Create the public GitHub repo and push
+- [x] Read WALKTHROUGH.md and run the pipeline on your laptop
+- [x] Create the public GitHub repo and push
 
-## Day 2, Wed 23 Dec: M2 unit economics (18) + M3 questions (20)
+## Day 2, Wed 23 Dec: M2 unit economics (18) + M3 questions (20), built early on 22 Dec
 - `sql/m2_unit_economics/`: margin per order build-up, in this order:
   GMV, minus discount, x 22% gross margin, plus delivery fee = net revenue;
   minus rider cost (by IST hour, from cost_rider_by_hour.csv), minus Rs 7
