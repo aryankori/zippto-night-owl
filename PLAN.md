@@ -29,6 +29,16 @@ Mandatory items only score if they work on the live link.
   revenue). Write the choice in the SQL comment and the walkthrough.
 - `sql/questions/q01.sql` to `q11.sql` + `outputs/answers.md` (answer table:
   question, answer, query file).
+- Extension, 23 Dec (idea 1): cost per extra night order. Compare the night
+  cost of the free_delivery group with the control group (the Rs 25 fee given
+  up plus the extra rider and store cost) and divide by the extra night orders it
+  bought. Also margin per assigned user, so a group with fewer but better
+  orders is not hidden by a per-order average. Needs the group labels; the
+  significance test stays in M4.
+- M1 polish, 23 Dec (idea 5): a demo that proves the pipeline stops when data
+  is wrong (break one input on a copy, show a named check failing and the run
+  exiting with an error), and a raw-to-clean row waterfall (340,249 raw rows
+  down to 316,981 delivered orders, one bar per step) for the report.
 
 ## Day 3, Thu 24 Dec: M4 experiment readout (20) + Q12
 - Q12: night orders per assigned user, free_delivery vs control, % lift.
@@ -39,6 +49,11 @@ Mandatory items only score if they work on the live link.
   and p-value (Welch t-test or bootstrap; adds `scipy`).
 - Novelty effect: lift by week (weeks 9 to 16). Is it shrinking?
 - Margin view: does the extra volume pay for the Rs 25 fee given up?
+- Extras, 24 Dec (idea 2): a confidence interval per user (not per order, since
+  one customer places many orders), a sample-ratio mismatch check run separately
+  for each city (the 21,098 vs 20,902 split should hold inside every city, not
+  just overall), and the lift by week so a fading novelty effect shows as a
+  falling line instead of one averaged number.
 
 ## Day 4, Fri 25 Dec: M5 dashboard (12) + bonus
 - `app/streamlit_app.py`: KPIs (orders, GMV, AOV, margin per order, repeat rate,
@@ -48,9 +63,19 @@ Mandatory items only score if they work on the live link.
   read it. Deploy, then test in an incognito window (must open without login).
 - Bonus (pick 1 or 2): night users' day ordering vs others; 4-week night demand
   forecast. Skip "ask the data" chat unless time is left (needs an API key).
+- Decision tools, 25 Dec (idea 3): an assumptions table (every rate and rupee
+  figure from the cost sheet and every modelling choice, such as full refund
+  subtracted and delivered orders only, with its source), a sensitivity view
+  (move rider cost, store cost and refund treatment up and down and show how the
+  night margin per order changes), and a breakeven view (orders per store-night
+  needed in each city, against the actual). Put them on the dashboard and in the
+  report.
 
 ## Day 5, Sat 26 Dec: M6 memo (10) + M7 AI judgment (8) + submit
 - CFO memo, 1 page: the decision, 3 pieces of evidence, risks.
+  Idea 4: write it as a fixed decision template, so the CFO can answer in
+  seconds: the decision in one line, what we do next, the 3 numbers behind it,
+  what would change our mind, and the risks. Trim the 22 Dec draft to one page.
 - AI judgment: where AI helped, how it was checked, one place it was wrong
   (start from the notes at the end of WALKTHROUGH.md).
 - Report (PDF or Google Doc, open to anyone with the link): data quality log,
