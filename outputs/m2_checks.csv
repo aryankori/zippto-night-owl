@@ -1,0 +1,9 @@
+check_name,expected,actual,passed
+"night store cost charged to orders = 16 stores x nights x Rs 2,300",2060800.0,2060800.0,True
+night-enabled stores x nights = store-nights,896.0,896.0,True
+order_econ rows = delivered orders since launch,173726.0,173726.0,True
+every order found a rider cost for its hour,0.0,0.0,True
+every night order has a night store cost,0.0,0.0,True
+no day order carries a night store cost,0.0,0.0,True
+refunds in order_econ = refunds on delivered orders since launch,1882781.03,1882781.03,True
+band totals add up to the overall margin,11516019.3,11516019.3,True
