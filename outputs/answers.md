@@ -1,6 +1,6 @@
-# Answers to the business questions (Q1 to Q11)
+# Answers to the business questions (Q1 to Q12)
 
-Q12 (experiment) is answered in M4. Queries are in `sql/questions/`. Run `python pipeline/run_m1.py` then `python pipeline/run_m2_m3.py` to reproduce.
+Q12 is the experiment headline; its confidence intervals are in outputs/experiment.md. Queries are in `sql/questions/`. Run `python pipeline/run_m1.py` then `python pipeline/run_m2_m3.py` to reproduce.
 
 | # | Question | Answer | Query |
 |---|---|---|---|
@@ -15,6 +15,7 @@ Q12 (experiment) is answered in M4. Queries are in `sql/questions/`. Run `python
 | 9 | Refund rate (% of GMV), night vs day | period=night, gmv=13,940,154.26, refunded_gmv=378,998.28, refund_rate_pct=2.72<br>period=day, gmv=83,063,651.18, refunded_gmv=1,503,782.75, refund_rate_pct=1.81 | `sql/questions/q09.sql` |
 | 10 | Duplicate order rows removed | raw_rows=340,249, distinct_order_ids=336,547, duplicate_rows_removed=3,702 | `sql/questions/q10.sql` |
 | 11 | Raw rows stamped in UTC | utc_rows=102,224, legacy_pos_rows=102,224 | `sql/questions/q11.sql` |
+| 12 | Night orders per assigned user, free delivery vs control, % lift | free_users=21,098, control_users=20,902, free_night_orders=15,754, control_night_orders=13,589, free_per_user=0.7467, control_per_user=0.6501, lift_pct=14.85 | `sql/questions/q12.sql` |
 
 ## Detail
 
@@ -93,3 +94,9 @@ Q12 (experiment) is answered in M4. Queries are in `sql/questions/`. Run `python
 | utc_rows | legacy_pos_rows |
 |---|---|
 | 102,224 | 102,224 |
+
+### Q12. Night orders per assigned user, free delivery vs control, % lift
+
+| free_users | control_users | free_night_orders | control_night_orders | free_per_user | control_per_user | lift_pct |
+|---|---|---|---|---|---|---|
+| 21,098 | 20,902 | 15,754 | 13,589 | 0.7467 | 0.6501 | 14.85 |

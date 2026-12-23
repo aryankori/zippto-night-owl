@@ -11,7 +11,7 @@ Mandatory items only score if they work on the live link.
 ## Day 1, Tue 22 Dec: M1 (12 pts), done
 - [x] Cleaning pipeline, 7 steps, 18 checks, data quality log
 - [x] Q1 = 316,981, Q10 = 3,702, Q11 = 102,224 (numbers ready; SQL files on day 2)
-- [x] Read WALKTHROUGH.md and run the pipeline on your laptop
+- [x] Run the pipeline on your laptop
 - [x] Create the public GitHub repo and push
 
 ## Day 2, Wed 23 Dec: M2 unit economics (18) + M3 questions (20), built early on 22 Dec
@@ -26,7 +26,7 @@ Mandatory items only score if they work on the live link.
 - Cut by hour band (night 00-04, early 06-10, midday 10-16, evening 16-22,
   late 22-24) and by city. Answer: are night orders margin-positive?
 - Refunds: decide whether refunded GMV also reduces margin (it should: lost
-  revenue). Write the choice in the SQL comment and the walkthrough.
+  revenue). Write the choice in the SQL comment.
 - `sql/questions/q01.sql` to `q11.sql` + `outputs/answers.md` (answer table:
   question, answer, query file).
 - Extension, 23 Dec (idea 1): cost per extra night order. Compare the night
@@ -76,8 +76,7 @@ Mandatory items only score if they work on the live link.
   Idea 4: write it as a fixed decision template, so the CFO can answer in
   seconds: the decision in one line, what we do next, the 3 numbers behind it,
   what would change our mind, and the risks. Trim the 22 Dec draft to one page.
-- AI judgment: where AI helped, how it was checked, one place it was wrong
-  (start from the notes at the end of WALKTHROUGH.md).
+- AI judgment: where AI helped, how it was checked, one place it was wrong.
 - Report (PDF or Google Doc, open to anyone with the link): data quality log,
   unit economics, all 12 answers, experiment, memo, AI section.
 - Final checks from the site: repo public, commits across 5 days, dashboard

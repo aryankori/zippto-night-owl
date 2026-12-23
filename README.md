@@ -25,7 +25,6 @@ sql/questions/       one query per business question, q01 to q11
 pipeline/run_m1.py   runs the M1 steps, logs row counts, runs checks
 pipeline/run_m2_m3.py  runs M2 and the questions, writes the answer table
 outputs/             data quality log, unit economics, answers.md, check results
-WALKTHROUGH.md       plain-English explanation of every step and number
 PLAN.md              day-by-day plan for M2 to M7
 ```
 

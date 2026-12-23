@@ -1,0 +1,5 @@
+store_group,period,day_orders,stores,days,orders_per_store_day
+night-enabled stores,before launch (wk 1-8),81945,16,56,91.46
+night-enabled stores,after launch (wk 9-16),82775,16,56,92.38
+other stores,before launch (wk 1-8),61310,12,56,91.24
+other stores,after launch (wk 9-16),61608,12,56,91.68

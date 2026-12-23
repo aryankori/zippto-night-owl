@@ -9,6 +9,8 @@ records how many rows each step touched. Writes:
 Run from the repo root:
   python pipeline/run_m1.py                       # raw files in data/raw/
   python pipeline/run_m1.py --raw-dir path/to/raw # raw files elsewhere
+  python pipeline/run_m1.py --out-dir X --clean-dir Y  # write outputs somewhere else
+                                                       # (used by tests/demo_failing_check.py)
 """
 
 import argparse
@@ -61,8 +63,11 @@ def run_sql_file(con, path, raw_dir):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--raw-dir", default=str(ROOT / "data" / "raw"))
+    parser.add_argument("--out-dir", default=str(OUT_DIR))
+    parser.add_argument("--clean-dir", default=str(CLEAN_DIR))
     args = parser.parse_args()
     raw_dir = Path(args.raw_dir).resolve().as_posix()
+    out_dir, clean_dir = Path(args.out_dir), Path(args.clean_dir)
 
     con = duckdb.connect()  # in-memory database; nothing is written until the end
 
@@ -90,22 +95,22 @@ def main():
         print(f"[{'PASS' if expected == actual else 'FAIL'}] {name}: expected {expected}, got {actual}")
 
     # 3. Save outputs.
-    OUT_DIR.mkdir(exist_ok=True)
-    CLEAN_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(exist_ok=True)
+    clean_dir.mkdir(parents=True, exist_ok=True)
 
-    with open(OUT_DIR / "dq_log.csv", "w", newline="") as f:
+    with open(out_dir / "dq_log.csv", "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=log[0].keys())
         writer.writeheader()
         writer.writerows(log)
 
-    with open(OUT_DIR / "dq_log.md", "w") as f:
+    with open(out_dir / "dq_log.md", "w") as f:
         f.write("| Step | Issue | Fix | Rows affected | Rows before | Rows after |\n")
         f.write("|---|---|---|---:|---:|---:|\n")
         for r in log:
             f.write(f"| {r['step']} | {r['issue']} | {r['fix']} | {r['rows_affected']:,} "
                     f"| {r['rows_before']:,} | {r['rows_after']:,} |\n")
 
-    with open(OUT_DIR / "dq_checks.csv", "w", newline="") as f:
+    with open(out_dir / "dq_checks.csv", "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["check_name", "expected", "actual", "passed"])
         for name, expected, actual in checks:
@@ -113,7 +118,7 @@ def main():
 
     for table in ["orders_clean", "refunds_clean", "customers", "stores", "riders",
                   "experiment_assignment"]:
-        con.execute(f"COPY {table} TO '{(CLEAN_DIR / table).as_posix()}.parquet' (FORMAT parquet)")
+        con.execute(f"COPY {table} TO '{(clean_dir / table).as_posix()}.parquet' (FORMAT parquet)")
 
     if failed:
         raise SystemExit(f"{len(failed)} check(s) failed; see outputs/dq_checks.csv")

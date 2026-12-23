@@ -1,4 +1,4 @@
-"""M2 unit economics and M3 business questions (Q1 to Q11) for Zippto Night Owl.
+"""M2 unit economics and M3 business questions (Q1 to Q12) for Zippto Night Owl.
 
 Reads the cleaned tables written by run_m1.py (data/clean/*.parquet), runs the
 SQL files in sql/m2_unit_economics/ in order, checks them, then runs one SQL
@@ -7,6 +7,7 @@ file per question in sql/questions/. Writes:
   outputs/unit_economics/*.csv       the same tables as CSV
   outputs/m2_checks.csv              pass/fail of every M2 check
   outputs/answers.md                 answer table: question, answer, query file
+  data/clean/order_econ.parquet      per-order economics, read by the dashboard
 
 Run from the repo root, after run_m1.py:
   python pipeline/run_m2_m3.py
@@ -29,6 +30,9 @@ CLEAN_TABLES = ["orders_clean", "refunds_clean", "customers", "stores", "riders"
                 "experiment_assignment"]
 M2_FILES = ["01_cost_inputs.sql", "02_night_store_cost.sql",
             "03_order_economics.sql", "04_margin_cuts.sql"]
+MEMO_FILES = ["01_weekly_night_volume.sql", "02_day_orders_before_after.sql",
+              "03_breakeven_by_city.sql", "04_refund_treatment.sql"]
+MEMO_EXPORTS = ["weekly_night_volume", "day_orders_before_after", "breakeven_by_city", "refund_treatment"]
 M2_EXPORTS = ["margin_waterfall", "margin_by_band", "margin_by_city",
               "night_store_cost_summary", "city_empty_night_cost"]
 
@@ -49,6 +53,7 @@ QUESTIONS = {
     "q09": "Refund rate (% of GMV), night vs day",
     "q10": "Duplicate order rows removed",
     "q11": "Raw rows stamped in UTC",
+    "q12": "Night orders per assigned user, free delivery vs control, % lift",
 }
 
 
@@ -118,6 +123,19 @@ def main():
         rows = cur.fetchall()
         tables[t] = (cols, rows)
         con.execute(f"COPY {t} TO '{(OUT_DIR / 'unit_economics' / (t + '.csv')).as_posix()}' (HEADER, DELIMITER ',')")
+
+    # the dashboard reads this table, so its numbers come from the same SQL as the answers
+    con.execute(f"COPY order_econ TO '{(CLEAN_DIR / 'order_econ.parquet').as_posix()}' (FORMAT parquet)")
+
+    # ---- memo evidence: figures the CFO memo quotes, each with a query file ----
+    memo_dir = ROOT / "sql" / "memo_evidence"
+    (OUT_DIR / "memo_evidence").mkdir(exist_ok=True)
+    for name in MEMO_FILES:
+        run_file(con, memo_dir / name, raw_dir)
+    for t in MEMO_EXPORTS:
+        con.execute(f"COPY {t} TO '{(OUT_DIR / 'memo_evidence' / (t + '.csv')).as_posix()}' (HEADER, DELIMITER ',')")
+        tables[t] = (lambda cur: ([d[0] for d in cur.description], cur.fetchall()))(con.execute(f"SELECT * FROM {t}"))
+    print("memo evidence ok")
 
     # ---- M3: the questions --------------------------------------------------
     answers = {}
@@ -190,13 +208,23 @@ def write_unit_economics(tables):
                 f"(Rs {s['empty_store_night_cost']:,.0f}); that cost is spread over all night orders "
                 f"of the same city, so every rupee is charged "
                 f"(Rs {s['cost_charged_to_orders']:,.0f} charged to orders).\n\n")
-        f.write(md_table(*tables["city_empty_night_cost"]) + "\n")
+        f.write(md_table(*tables["city_empty_night_cost"]) + "\n\n")
+        f.write("## Break-even orders per store-night (memo evidence)\n\n")
+        f.write(md_table(*tables["breakeven_by_city"]) + "\n\n")
+        f.write("## Does the verdict depend on how a refund is counted? (memo evidence)\n\n")
+        f.write("Three readings: none (the question 6 definition), commission only (a refund reverses "
+                "Zippto's 22% share), full (the whole refunded amount is lost).\n\n")
+        f.write(md_table(*tables["refund_treatment"]) + "\n\n")
+        f.write("## Night volume by week (memo evidence)\n\n")
+        f.write(md_table(*tables["weekly_night_volume"]) + "\n\n")
+        f.write("## Day orders per store per day, before and after launch (memo evidence)\n\n")
+        f.write(md_table(*tables["day_orders_before_after"]) + "\n")
 
 
 def write_answers(answers):
     with open(OUT_DIR / "answers.md", "w") as f:
-        f.write("# Answers to the business questions (Q1 to Q11)\n\n")
-        f.write("Q12 (experiment) is answered in M4. Queries are in `sql/questions/`. "
+        f.write("# Answers to the business questions (Q1 to Q12)\n\n")
+        f.write("Q12 is the experiment headline; its confidence intervals are in outputs/experiment.md. Queries are in `sql/questions/`. "
                 "Run `python pipeline/run_m1.py` then `python pipeline/run_m2_m3.py` to reproduce.\n\n")
         f.write("| # | Question | Answer | Query |\n|---|---|---|---|\n")
         for key, title in QUESTIONS.items():

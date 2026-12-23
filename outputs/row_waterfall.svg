@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+<rect width="900" height="420" fill="white"/>
+<text x="70" y="24" font-size="16" font-weight="bold">From raw rows to delivered orders</text>
+<rect x="92.0" y="62.6" width="71.7" height="267.4" fill="#2b6cb0"/>
+<text x="127.9" y="56.6" text-anchor="middle" font-weight="bold">340,249</text>
+<text x="127.9" y="350" text-anchor="middle">Raw rows</text>
+<rect x="207.7" y="62.6" width="71.7" height="24.6" fill="#c53030"/>
+<text x="243.6" y="56.6" text-anchor="middle" font-weight="bold">-3,702</text>
+<text x="243.6" y="350" text-anchor="middle">Duplicates</text>
+<rect x="323.4" y="87.2" width="71.7" height="6.0" fill="#c53030"/>
+<text x="359.3" y="81.2" text-anchor="middle" font-weight="bold">-900</text>
+<text x="359.3" y="350" text-anchor="middle">Test orders</text>
+<rect x="439.1" y="93.2" width="71.7" height="66.5" fill="#c53030"/>
+<text x="475.0" y="87.2" text-anchor="middle" font-weight="bold">-10,005</text>
+<text x="475.0" y="350" text-anchor="middle">Refund rows</text>
+<rect x="554.8" y="159.6" width="71.7" height="170.4" fill="#2b6cb0"/>
+<text x="590.7" y="153.6" text-anchor="middle" font-weight="bold">325,642</text>
+<text x="590.7" y="350" text-anchor="middle">Orders after cleaning</text>
+<rect x="670.6" y="159.6" width="71.7" height="57.5" fill="#c53030"/>
+<text x="706.4" y="153.6" text-anchor="middle" font-weight="bold">-8,661</text>
+<text x="706.4" y="350" text-anchor="middle">Cancelled</text>
+<rect x="786.3" y="217.2" width="71.7" height="112.8" fill="#2b6cb0"/>
+<text x="822.1" y="211.2" text-anchor="middle" font-weight="bold">316,981</text>
+<text x="822.1" y="350" text-anchor="middle">Delivered orders</text>
+<text x="70" y="408" fill="#555">Bars start at 300,000 rows so the small drops are visible.</text>
+</svg>
