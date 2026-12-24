@@ -85,3 +85,11 @@ Mandatory items only score if they work on the live link.
 - Submit before 11:59 PM. The attestation box is yours to tick.
 - Rehearse the walkthrough: cleaning decision, margin build-up, could the
   experiment result be wrong.
+
+## Where things stand (24 Dec 2026)
+Most of days 3 and 4 was built early, on 22 Dec, and is committed in parts: the
+M4 readout with the cost per extra night order (ideas 1 and 2) on 24 Dec, the
+dashboard with assumptions and sensitivity (idea 3) on 25 Dec, the memo (idea 4)
+and the AI note on 26 Dec. All checks are run again on the day of each commit.
+Still to do: deploy the dashboard, finish the memo and the AI note, write the
+report, rehearse, submit.

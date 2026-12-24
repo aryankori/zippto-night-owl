@@ -1,0 +1,11 @@
+check_name,expected,actual,passed
+every assigned user appears once in user_level,42000,42000,True
+no QA test customer in the assignment table,0,0,True
+every night-order customer is assigned to a group,0,0,True
+night orders per user add up to all night orders (M2),29343,29343,True
+weekly night orders add up to the same total,29343,29343,True
+free_delivery group paid Rs 0 night fee on every night order,0,0,True
+control group paid Rs 25 night fee on every night order,0,0,True
+every user belongs to one of the two groups,0,0,True
+no customer signed up after the assignment date,0,0,True
+Q12 lift: SQL equals independent pandas recomputation,14.85,14.85,True

@@ -11,7 +11,7 @@ changes behaviour.
 ## Stack
 
 - **DuckDB SQL** for all cleaning and every answer (one `.sql` file per step or question, so each number has its query).
-- **Python** only to run the SQL files in order, check them and save outputs.
+- **Python** to run the SQL files in order, check them and save outputs, and for the experiment statistics (`scipy`).
 - **Streamlit** for the dashboard (planned, see PLAN.md).
 
 ## Repo layout
@@ -21,10 +21,13 @@ data/raw/            raw dataset (not committed; see data/raw/README.md)
 data/clean/          cleaned parquet tables built by the pipeline
 sql/m1_cleaning/     M1 cleaning steps 00 to 06, plus 90_checks.sql
 sql/m2_unit_economics/  M2 margin build-up, 4 steps plus 90_checks.sql
-sql/questions/       one query per business question, q01 to q11
+sql/questions/       one query per business question, q01 to q12
+sql/m4_experiment/   M4 user tables, plus 90_checks.sql
+sql/memo_evidence/   queries behind the figures the CFO memo will quote
 pipeline/run_m1.py   runs the M1 steps, logs row counts, runs checks
 pipeline/run_m2_m3.py  runs M2 and the questions, writes the answer table
-outputs/             data quality log, unit economics, answers.md, check results
+pipeline/run_m4.py   runs the experiment readout: split check, effects, weekly lift, payback
+outputs/             data quality log, unit economics, answers.md, experiment.md, check results
 PLAN.md              day-by-day plan for M2 to M7
 ```
 
@@ -34,6 +37,7 @@ PLAN.md              day-by-day plan for M2 to M7
 python -m pip install -r requirements.txt
 python pipeline/run_m1.py            # expects the raw files in data/raw/
 python pipeline/run_m2_m3.py         # needs the clean tables from run_m1.py
+python pipeline/run_m4.py            # needs the clean tables from run_m1.py
 ```
 
 ## Status
@@ -42,8 +46,8 @@ python pipeline/run_m2_m3.py         # needs the clean tables from run_m1.py
 |---|---|
 | M1 Data quality | Done: 5 planted issues fixed, 18 checks pass, log in `outputs/dq_log.md` |
 | M2 Unit economics | Done: 8 checks pass, build-up in `outputs/unit_economics.md`. Night orders lose Rs 21.52 each before refunds, day orders earn Rs 97.17 |
-| M3 The 12 questions | Q1 to Q11 answered in `outputs/answers.md`, one query each; Q12 comes with M4 |
-| M4 Experiment readout | Planned |
+| M3 The 12 questions | Done: all 12 answered in `outputs/answers.md`, one query each |
+| M4 Experiment readout | Done: 9 checks pass, readout in `outputs/experiment.md`. Free delivery lifted night orders per user by 14.85%, but the weekly lift faded to about 0% by week 16 and margin per user fell by Rs 13.64 after refunds |
 | M5 Dashboard | Planned |
 | M6 CFO memo | Planned |
 | M7 AI judgment | Planned |
