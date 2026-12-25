@@ -1,0 +1,7 @@
+check_name,expected,actual,passed
+every assigned customer appears once,42000,42000,True
+night orders per customer add up to all night orders since launch,29343,29343,True
+day orders per customer add up to all day orders since launch,144383,144383,True
+orders before launch add up to all orders in weeks 1 to 8,143255,143255,True
+no night orders exist before launch,0,0,True
+both periods are the same length in days,56,56,True

@@ -1,56 +1,96 @@
 # Zippto Night Owl: are late-night orders making or losing money?
 
-India AI Open 2026, Round 2 (Data Analyst, Build level).
+A data analysis for the India AI Open 2026 Round 2 (Data Analyst) challenge: it cleans 16 weeks of order data, builds the unit economics of midnight to 4 AM delivery, answers 12 business questions and reads out a free-delivery experiment.
 
-Zippto, a 10-minute grocery app, started midnight to 4 AM delivery in 4 cities
-(Bengaluru, Mumbai, Gurugram, Hyderabad) on 28 Sep 2026 and waived the night
-delivery fee for a random half of customers. This repo cleans 16 weeks of order
-data and answers whether night orders make money and whether free delivery
-changes behaviour.
+## Why it exists
 
-## Stack
+Zippto, a 10-minute grocery app, started night delivery (00:00 to 04:00 IST) in Bengaluru, Mumbai, Gurugram and Hyderabad on 28 Sep 2026, and waived the night delivery fee for a random half of customers. The raw order file has duplicates, mixed UTC and IST timestamps, many city spellings, test orders and refunds as negative rows, so a plain query gives the wrong answer. This repo shows each fix, each cost line and each number with the query behind it, so a reader can check the work and not just read the result.
 
-- **DuckDB SQL** for all cleaning and every answer (one `.sql` file per step or question, so each number has its query).
-- **Python** to run the SQL files in order, check them and save outputs, and for the experiment statistics (`scipy`).
-- **Streamlit** for the dashboard (planned, see PLAN.md).
+## Screenshot or sample output
 
-## Repo layout
+![Dashboard home tab](docs/dashboard.png)
 
-```
-data/raw/            raw dataset (not committed; see data/raw/README.md)
-data/clean/          cleaned parquet tables built by the pipeline
-sql/m1_cleaning/     M1 cleaning steps 00 to 06, plus 90_checks.sql
-sql/m2_unit_economics/  M2 margin build-up, 4 steps plus 90_checks.sql
-sql/questions/       one query per business question, q01 to q12
-sql/m4_experiment/   M4 user tables, plus 90_checks.sql
-sql/memo_evidence/   queries behind the figures the CFO memo will quote
-pipeline/run_m1.py   runs the M1 steps, logs row counts, runs checks
-pipeline/run_m2_m3.py  runs M2 and the questions, writes the answer table
-pipeline/run_m4.py   runs the experiment readout: split check, effects, weekly lift, payback
-outputs/             data quality log, unit economics, answers.md, experiment.md, check results
-PLAN.md              day-by-day plan for M2 to M7
+Real output of `python tests/test_dashboard_numbers.py` (the last lines):
+
+```text
+[PASS] Q8 night repeat rate %: answers.md 85.72, dashboard 85.72
+[PASS] Q9 refund rate % night: answers.md 2.72, dashboard 2.72
+[PASS] Q9 refund rate % day: answers.md 1.81, dashboard 1.81
+All 21 dashboard numbers match outputs/answers.md.
 ```
 
-## Run it
+## Install
 
-```bash
+Requirements: Python 3.11 or newer, and the dataset archive `zippto_night_owl_v1.1.zip` from the challenge (not included here; see `data/raw/README.md`).
+
+```sh
+git clone https://github.com/aryankori/zippto-night-owl.git
+cd zippto-night-owl
+python -m venv .venv
+# Windows: .venv\Scripts\activate     macOS or Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
-python pipeline/run_m1.py            # expects the raw files in data/raw/
-python pipeline/run_m2_m3.py         # needs the clean tables from run_m1.py
-python pipeline/run_m4.py            # needs the clean tables from run_m1.py
+# unzip the dataset files into data/raw/ (flat, no sub-folder)
 ```
+
+## Usage
+
+Run the pipeline in order, then open the dashboard:
+
+```sh
+python pipeline/run_m1.py        # M1: clean the data, 18 checks
+python pipeline/run_m2_m3.py     # M2 unit economics, Q1 to Q12, 8 checks
+python pipeline/run_m4.py        # M4 experiment readout, 9 checks
+python pipeline/run_habits.py    # bonus: do night users order more by day, 6 checks
+python pipeline/run_forecast.py  # bonus: 4-week night forecast, 8 checks
+streamlit run app/streamlit_app.py
+```
+
+`run_m2_m3.py` ends with `All M2 checks passed. Wrote outputs/unit_economics.md and outputs/answers.md.` The answers are in `outputs/answers.md`, for example Q1 = 316,981 delivered orders, Q10 = 3,702 duplicate rows removed, Q11 = 102,224 UTC rows, Q12 = +14.85% night orders per assigned user.
+
+The last dashboard tab, "Ask the data", answers typed questions such as `margin per night order by city`. It matches the words to a fixed list of measures and filters and runs one query. It uses no AI model and no API key, shows how it read the question, and says so when it cannot answer.
+
+## Project structure
+
+```text
+data/raw/               raw dataset (not committed)
+data/clean/             cleaned parquet tables built by the pipeline (not committed)
+sql/m1_cleaning/        M1 cleaning steps and 18 checks
+sql/m2_unit_economics/  M2 margin build-up and 8 checks
+sql/questions/          one query per business question, q01 to q12
+sql/m4_experiment/      user tables and 9 checks for the experiment
+sql/bonus/              night volume per night, orders per customer, and their checks
+sql/memo_evidence/      queries behind every figure in the CFO memo (including refund sensitivity)
+pipeline/               run_m1.py, run_m2_m3.py, run_m4.py, run_habits.py, run_forecast.py, make_row_waterfall.py
+app/                    Streamlit dashboard (streamlit_app.py), its maths (kpis.py) and the question box (ask.py)
+tests/                  dashboard, question box and app tests, and a failing-check demo
+outputs/                data quality log, unit economics, answers, experiment readout, forecast, habits, row waterfall
+PLAN.md                 day-by-day plan
+```
+
+## Tests
+
+```sh
+python tests/test_dashboard_numbers.py   # 21 dashboard numbers equal outputs/answers.md
+python tests/test_ask_the_data.py        # answers of the question box equal the answer table; bad questions are refused
+python tests/test_app_runs.py            # opens the app without a browser and tries tabs, filters and examples
+python tests/demo_failing_check.py       # spoils 25 city names in a temp copy and shows the named checks failing
+```
+
+The pipelines also run their own checks (18, 8, 9, 6 and 8) and stop if one fails.
+
+## Tech stack
+
+- Python 3.11 or newer, DuckDB SQL (one file per step or question)
+- pandas, scipy, pyarrow, streamlit
+- Runs locally; the dashboard reads the cleaned tables the pipeline writes
 
 ## Status
 
-| Deliverable | Status |
-|---|---|
-| M1 Data quality | Done: 5 planted issues fixed, 18 checks pass, log in `outputs/dq_log.md` |
-| M2 Unit economics | Done: 8 checks pass, build-up in `outputs/unit_economics.md`. Night orders lose Rs 21.52 each before refunds, day orders earn Rs 97.17 |
-| M3 The 12 questions | Done: all 12 answered in `outputs/answers.md`, one query each |
-| M4 Experiment readout | Done: 9 checks pass, readout in `outputs/experiment.md`. Free delivery lifted night orders per user by 14.85%, but the weekly lift faded to about 0% by week 16 and margin per user fell by Rs 13.64 after refunds |
-| M5 Dashboard | Planned |
-| M6 CFO memo | Planned |
-| M7 AI judgment | Planned |
+Active. M1 to M5 and the three bonus questions (forecast, night users by day, question box) work and are checked. The CFO memo (M6), the AI judgment note (M7) and the written report are in progress for the 26 Dec 2026 deadline.
+
+## Licence
+
+No licence: all rights reserved.
 
 ## M1 data quality log
 

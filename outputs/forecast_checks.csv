@@ -1,0 +1,9 @@
+check_name,expected,actual,passed
+night orders in the input (same as M2),29343,29343,True
+nights of history,56,56,True
+"night, city and group counts that differ from the user-level data",0,0,True
+latest week the backtest learns from,12,12,True
+forecast nights,28 from 2026-11-23 to 2026-12-20,28 from 2026-11-23 to 2026-12-20,True
+"weekly forecasts and city forecasts give the same total, case A and B","13,815 and 13,654","13,815 and 13,654",True
+case B orders per store-night by city match sql/memo_evidence/05_fee_restored.sql,42.6 21.1 21.5 36.7,42.6 21.1 21.5 36.7,True
+break-even orders per store-night at today's mix (same as the memo),47.2,47.2,True
