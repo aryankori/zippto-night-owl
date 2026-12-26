@@ -28,9 +28,10 @@ A p-value above 0.05 means the split is consistent with 50/50. It is checked ove
 |---|---|---|---|---|---|---|
 | Orders per user, weeks 1 to 8 | 3.4141 | 3.4076 | -0.0065 | -0.0648 | 0.0517 | 0.8257 |
 | GMV per user, weeks 1 to 8 (Rs) | 1,972.91 | 1,961.78 | -11.13 | -46.19 | 23.93 | 0.5337 |
+| Share of users who ordered before launch | 0.8577 | 0.8682 | 0.0105 | 0.0039 | 0.0171 | 0.0017 |
 | Signup day (days since 1 Jan 2026) | 13.43 | 16.38 | 2.9516 | 0.7419 | 5.1614 | 0.0088 |
 
-Signup day (days since 1 Jan 2026) differs between the groups by 3.0 (p = 0.0088). This is flagged, not corrected; the other measures match.
+Not everything matches: share of users who ordered before launch, 0.8682 free against 0.8577 control (p = 0.0017); signup day (days since 1 Jan 2026), 16.38 free against 13.43 control (p = 0.0088). Average orders and average GMV per user do match. The gaps are small, and section 3 shows the results adjusted for them.
 
 City mix by group (chi-square p = 0.49):
 
@@ -53,6 +54,18 @@ City mix by group (chi-square p = 0.49):
 | Night AOV, GMV per order (Rs, ratio metric) | 474.54 | 475.54 | 0.9932 | -4.0315 | 6.1874 | 0.6910 | 0.2093 | -0.8457 | 1.3143 |
 
 Day orders per user: 3.421 (control) vs 3.454 (free), p = 0.28 (not significant). No sign that free night delivery took orders away from the day.
+
+### Adjusted for the differences before launch
+
+The same effects from a regression that compares users who are alike on signup date, number of earlier orders, having ordered before launch or not, and city.
+
+| metric | difference_plain | difference_adjusted | ci95_low | ci95_high | p_value | lift_plain_pct | lift_adjusted_pct | lift_ci95_low_pct | lift_ci95_high_pct |
+|---|---|---|---|---|---|---|---|---|---|
+| Night orders per assigned user (Q12) | 0.0966 | 0.0969 | 0.0673 | 0.1266 | 1.48e-10 | 14.85 | 14.91 | 10.35 | 19.47 |
+| Night margin per user before refunds (Rs) | -12.48 | -12.49 | -14.17 | -10.81 | 4.90e-48 | -30.96 | -31.00 | -35.17 | -26.83 |
+| Night margin per user after refunds (Rs) | -13.64 | -13.66 | -15.40 | -11.91 | 4.03e-53 | -42.82 | -42.86 | -48.33 | -37.39 |
+
+The lift is +14.91% adjusted against +14.85% plain, so the differences before launch do not explain the result. Question 12 keeps the plain figure.
 
 ## 4. CUPED (same questions, less noise)
 
@@ -100,3 +113,14 @@ Weeks 9 to 12 lift: +22.37%. Weeks 13 to 16 lift: +7.46%. Late minus early: -14.
 | Total effect on variable margin, free group over 8 weeks (Rs) | -287,867.88 |
 
 Margin here is variable margin (net revenue - rider - packaging - refund). The Rs 2,300 store cost is fixed and the same in both groups, so it is left out.
+
+### The lift it needed, against the lift it got
+
+| margin | margin_per_paid_order | margin_per_free_order | lift_needed_pct | lift_got_pct | best_week_lift_pct | fee_waived_per_user | extra_orders_per_user | other_order_differences_per_user | difference_per_user |
+|---|---|---|---|---|---|---|---|---|---|
+| before refunds | 61.99 | 37.26 | 66.37 | 14.85 | 36.57 | -16.25 | 3.5983 | 0.1776 | -12.48 |
+| refunds in full | 49.01 | 24.40 | 100.88 | 14.85 | 36.57 | -16.25 | 2.3561 | 0.2528 | -13.64 |
+
+A free order earns Rs 37.26 before refunds and a paid one Rs 61.99, so the free group had to order 66.4% more often to earn the same per user (100.9% with refunds in full). It ordered 14.85% more often, and 36.6% more in its best week.
+
+Before refunds, per user: Rs -16.25 of fee waived on orders that would have come anyway, Rs +3.60 from the extra orders, Rs +0.18 because the orders themselves differ a little, in total Rs -12.48. The 14,056 extra orders in the table above are the same idea with only the fee counted.

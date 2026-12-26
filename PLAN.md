@@ -86,10 +86,15 @@ Mandatory items only score if they work on the live link.
 - Rehearse the walkthrough: cleaning decision, margin build-up, could the
   experiment result be wrong.
 
-## Where things stand (24 Dec 2026)
-Most of days 3 and 4 was built early, on 22 Dec, and is committed in parts: the
-M4 readout with the cost per extra night order (ideas 1 and 2) on 24 Dec, the
-dashboard with assumptions and sensitivity (idea 3) on 25 Dec, the memo (idea 4)
-and the AI note on 26 Dec. All checks are run again on the day of each commit.
-Still to do: deploy the dashboard, finish the memo and the AI note, write the
-report, rehearse, submit.
+## Where things stand (26 Dec 2026)
+Days 3 and 4 were mostly built early, on 22 Dec, and committed in parts: the M4
+readout (ideas 1 and 2) on 24 Dec, the dashboard (idea 3) on 25 Dec, the memo
+(idea 4) and the AI note on 26 Dec. On 23 Dec the dashboard charts and the memo's
+pass mark were corrected, with a new query for the fee-restored break-even.
+The three bonus questions were built on 23 Dec and tested on 24 Dec: the 4-week forecast and the day
+orders of night users (`sql/bonus/`), and the question box, which works on fixed rules
+and needs no API key. The memo no longer uses the repeat rate as a sign of loyalty, and
+now shows the margin of customers who already pay the fee, city by city.
+Reviewed on 25 Dec: on-time measured against one limit for night and day, the experiment
+adjusted for what differed before launch, the lift needed to break even, and the option of
+3 night stores per city (`sql/memo_evidence/08` and `09`, `outputs/experiment.md`).

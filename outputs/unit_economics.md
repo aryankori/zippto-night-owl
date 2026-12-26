@@ -51,20 +51,69 @@ All figures are Rs per delivered order unless stated. Built by `sql/m2_unit_econ
 
 | city | empty_store_nights | empty_cost | night_orders | empty_cost_per_night_order |
 |---|---|---|---|---|
-| Gurugram | 0 | 0.00 | 5,239 | 0.00 |
+| Hyderabad | 0 | 0.00 | 5,061 | 0.00 |
 | Mumbai | 0 | 0.00 | 8,973 | 0.00 |
 | Bengaluru | 0 | 0.00 | 10,070 | 0.00 |
-| Hyderabad | 0 | 0.00 | 5,061 | 0.00 |
+| Gurugram | 0 | 0.00 | 5,239 | 0.00 |
 
 ## Break-even orders per store-night (memo evidence)
 
 | city | night_orders | actual_orders_per_store_night | contribution_before_refund | contribution_after_refund | breakeven_before_refund | breakeven_after_refund | margin_per_order_before_refund | total_margin_after_refund | margin_after_refund_per_night |
 |---|---|---|---|---|---|---|---|---|---|
-| Gurugram | 5,239 | 23.40 | 47.68 | 34.81 | 48.20 | 66.10 | -50.65 | -332,843.36 | -5,944.00 |
-| Hyderabad | 5,061 | 22.60 | 49.65 | 38.16 | 46.30 | 60.30 | -52.14 | -322,097.27 | -5,752.00 |
 | Bengaluru | 10,070 | 45.00 | 49.39 | 36.11 | 46.60 | 63.70 | -1.77 | -151,620.88 | -2,708.00 |
 | Mumbai | 8,973 | 40.10 | 48.01 | 34.69 | 47.90 | 66.30 | -9.41 | -203,950.19 | -3,642.00 |
+| Gurugram | 5,239 | 23.40 | 47.68 | 34.81 | 48.20 | 66.10 | -50.65 | -332,843.36 | -5,944.00 |
+| Hyderabad | 5,061 | 22.60 | 49.65 | 38.16 | 46.30 | 60.30 | -52.14 | -322,097.27 | -5,752.00 |
 | All cities | 29,343 | 32.70 | 48.71 | 35.79 | 47.20 | 64.30 | -21.52 | -1,010,511.71 | -18,045.00 |
+
+## If every night order pays the Rs 25 fee again (memo evidence)
+
+Expected orders use the control group's night orders per user for every assigned user. Break-even is shown for the three ways of counting a refund.
+
+| city | actual_orders_per_store_night | expected_orders_with_fee | contribution_with_fee | breakeven_no_refund | breakeven_commission_only | breakeven_full_refund |
+|---|---|---|---|---|---|---|
+| Bengaluru | 45.00 | 42.60 | 62.65 | 36.70 | 38.50 | 46.60 |
+| Mumbai | 40.10 | 36.70 | 61.68 | 37.30 | 39.20 | 47.60 |
+| Hyderabad | 22.60 | 21.50 | 62.77 | 36.60 | 38.20 | 44.90 |
+| Gurugram | 23.40 | 21.10 | 61.30 | 37.50 | 39.30 | 47.50 |
+
+## The same orders with fewer night stores (memo evidence)
+
+Four weeks, everyone pays Rs 25. This assumes that every customer of a closed store orders from the stores that stay open; that has not been tested. The last two columns are the share of the expected orders the city must keep to break even (over 100 means it must grow).
+
+| city | night_stores | orders_per_store_night | busiest_store_night | four_weeks_no_refund | four_weeks_full_refund | needed_pct_no_refund | needed_pct_full_refund |
+|---|---|---|---|---|---|---|---|
+| Bengaluru | 4 | 42.60 | 66 | 41,616.00 | -21,848.00 | 86.10 | 109.30 |
+| Bengaluru | 3 | 56.90 | 66 | 106,016.00 | 42,552.00 | 64.60 | 82.00 |
+| Bengaluru | 2 | 85.30 | 66 | 170,416.00 | 106,952.00 | 43.00 | 54.60 |
+| Mumbai | 4 | 36.70 | 61 | -4,092.00 | -58,844.00 | 101.60 | 129.60 |
+| Mumbai | 3 | 48.90 | 61 | 60,308.00 | 5,556.00 | 76.20 | 97.20 |
+| Mumbai | 2 | 73.40 | 61 | 124,708.00 | 69,956.00 | 50.80 | 64.80 |
+| Hyderabad | 4 | 21.50 | 34 | -106,656.00 | -134,310.00 | 170.70 | 208.90 |
+| Hyderabad | 3 | 28.60 | 34 | -42,256.00 | -69,910.00 | 128.00 | 156.70 |
+| Hyderabad | 2 | 42.90 | 34 | 22,144.00 | -5,510.00 | 85.30 | 104.50 |
+| Gurugram | 4 | 21.10 | 35 | -112,719.00 | -143,152.00 | 177.80 | 225.10 |
+| Gurugram | 3 | 28.10 | 35 | -48,319.00 | -78,752.00 | 133.40 | 168.80 |
+| Gurugram | 2 | 42.20 | 35 | 16,081.00 | -14,352.00 | 88.90 | 112.50 |
+
+## Night margin per order: customers who pay the fee against the free group (memo evidence)
+
+| city | paid_orders | paid_margin_before_refund | paid_margin_after_refund | free_orders | free_margin_before_refund | free_margin_after_refund |
+|---|---|---|---|---|---|---|
+| Bengaluru | 4,731 | 10.58 | -3.11 | 5,339 | -12.72 | -25.64 |
+| Mumbai | 4,067 | 4.31 | -9.21 | 4,906 | -20.78 | -33.94 |
+| Gurugram | 2,385 | -37.14 | -50.87 | 2,854 | -61.95 | -74.11 |
+| Hyderabad | 2,406 | -38.24 | -48.14 | 2,655 | -64.74 | -77.69 |
+| All cities | 13,589 | -8.31 | -21.29 | 15,754 | -32.91 | -45.78 |
+
+## Free night delivery and margin per user over all hours, day and night (memo evidence)
+
+Rs per assigned user over 8 weeks, before the night store cost, which both groups share.
+
+| margin | control_per_user | free_per_user | difference | ci95_low | ci95_high |
+|---|---|---|---|---|---|
+| before refunds | 371.84 | 364.37 | -7.47 | -13.77 | -1.16 |
+| after refunds | 327.66 | 318.89 | -8.77 | -15.02 | -2.53 |
 
 ## Does the verdict depend on how a refund is counted? (memo evidence)
 

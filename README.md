@@ -1,5 +1,13 @@
 # Zippto Night Owl: are late-night orders making or losing money?
 
+**They lose money. Decision: end free night delivery, stop night service in Hyderabad and Gurugram, and test Bengaluru and Mumbai for 4 more weeks with the Rs 25 fee back.**
+
+- **Rs -21.52** per night order before refunds, against Rs +97.17 for a day order.
+- **32.7** orders per store per night, against 47.2 needed to cover the Rs 2,300 a night store costs.
+- **+14.85%** night orders per user from free delivery, against 66.4% needed to pay for itself. The lift faded to about zero by week 16.
+
+[Live dashboard](https://aryankori-zippto-night-owl.streamlit.app) (totals only, the order data is not public) | [Report, PDF](reports/zippto_night_owl_report.pdf) | [CFO memo, one page](reports/cfo_memo.pdf) | [The 12 answers](outputs/answers.md)
+
 A data analysis for the India AI Open 2026 Round 2 (Data Analyst) challenge: it cleans 16 weeks of order data, builds the unit economics of midnight to 4 AM delivery, answers 12 business questions and reads out a free-delivery experiment.
 
 ## Why it exists
@@ -47,6 +55,8 @@ streamlit run app/streamlit_app.py
 
 `run_m2_m3.py` ends with `All M2 checks passed. Wrote outputs/unit_economics.md and outputs/answers.md.` The answers are in `outputs/answers.md`, for example Q1 = 316,981 delivered orders, Q10 = 3,702 duplicate rows removed, Q11 = 102,224 UTC rows, Q12 = +14.85% night orders per assigned user.
 
+The decision and the evidence for it are on one page in `reports/cfo_memo.pdf`, and the full report is `reports/zippto_night_owl_report.pdf`. To rebuild both after a change, install [pandoc](https://pandoc.org) and [typst](https://typst.app) and run `python reports/build_pdfs.py`.
+
 The last dashboard tab, "Ask the data", answers typed questions such as `margin per night order by city`. It matches the words to a fixed list of measures and filters and runs one query. It uses no AI model and no API key, shows how it read the question, and says so when it cannot answer.
 
 ## Project structure
@@ -64,6 +74,7 @@ pipeline/               run_m1.py, run_m2_m3.py, run_m4.py, run_habits.py, run_f
 app/                    Streamlit dashboard (streamlit_app.py), its maths (kpis.py) and the question box (ask.py)
 tests/                  dashboard, question box and app tests, and a failing-check demo
 outputs/                data quality log, unit economics, answers, experiment readout, forecast, habits, row waterfall
+reports/                CFO memo, AI judgment note, the PDF report and the script that builds it
 PLAN.md                 day-by-day plan
 ```
 
@@ -73,6 +84,7 @@ PLAN.md                 day-by-day plan
 python tests/test_dashboard_numbers.py   # 21 dashboard numbers equal outputs/answers.md
 python tests/test_ask_the_data.py        # answers of the question box equal the answer table; bad questions are refused
 python tests/test_app_runs.py            # opens the app without a browser and tries tabs, filters and examples
+python tests/test_memo_numbers.py        # the figures in the CFO memo and at the top of this README equal outputs/
 python tests/demo_failing_check.py       # spoils 25 city names in a temp copy and shows the named checks failing
 ```
 
@@ -86,7 +98,7 @@ The pipelines also run their own checks (18, 8, 9, 6 and 8) and stop if one fail
 
 ## Status
 
-Active. M1 to M5 and the three bonus questions (forecast, night users by day, question box) work and are checked. The CFO memo (M6), the AI judgment note (M7) and the written report are in progress for the 26 Dec 2026 deadline.
+Active. M1 to M5 and the three bonus questions (forecast, night users by day, question box) work and are checked. The CFO memo (M6) is in `reports/cfo_memo.md`, the AI judgment note (M7) in `reports/ai_judgment.md`, and the written report in `reports/zippto_night_owl_report.pdf`.
 
 ## Licence
 

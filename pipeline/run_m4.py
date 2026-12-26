@@ -6,6 +6,8 @@ Every choice is explained below and in outputs/experiment.md. In short:
   * differences use a Welch t-test (no equal-variance assumption); ratio metrics
     and lifts use a user-level bootstrap (resample users, 2,000 times, fixed seed);
   * CUPED removes noise using each user's pre-launch orders (a few lines below);
+  * the groups were not identical before launch, so the main effects are also shown
+    adjusted for signup date, earlier orders and city;
   * margin per user leaves out the fixed Rs 2,300 store cost, which both groups share.
 
 Run from the repo root, after run_m1.py:
@@ -48,6 +50,25 @@ def cuped(y, x):
     adjustment cannot create a difference between groups."""
     theta = np.cov(y, x)[0, 1] / np.var(x, ddof=1)
     return y - theta * (x - x.mean()), theta
+
+
+def adjusted_gap(users, metric):
+    """Free minus control for users who are alike on signup date, earlier orders and city.
+    Least squares: metric = base + gap x (free group) + signup day + earlier orders
+    + ordered before launch (yes or no) + one term per city. The gap is the adjusted
+    effect. Its standard error is the robust kind (HC1), because night orders vary far
+    more between some users than others."""
+    X = np.column_stack([np.ones(len(users)), users.experiment_group == "free_delivery", users.signup_day,
+                         users.pre_orders, users.pre_orders > 0,
+                         *(users.city == c for c in sorted(users.city.unique())[1:])]).astype(float)
+    y = users[metric].to_numpy(float)
+    inv = np.linalg.inv(X.T @ X)
+    coef = inv @ X.T @ y
+    left = y - X @ coef                                  # what the model does not explain
+    free_n = len(y) - X.shape[1]                         # users minus fitted terms
+    se = np.sqrt((inv @ (X.T * left**2) @ X @ inv)[1, 1] * len(y) / free_n)
+    t = stats.t.ppf(0.975, free_n)
+    return coef[1], coef[1] - t * se, coef[1] + t * se, 2 * stats.t.sf(abs(coef[1] / se), free_n)
 
 
 def boot_p(diffs):
@@ -103,6 +124,8 @@ def main():
             .reindex(users["customer_id"]).fillna(0))
     wide.columns = [f"wk{w}" for w in wide.columns]
     users = users.merge(wide, left_on="customer_id", right_index=True)
+    users["signup_day"] = (users.signup_date - pd.Timestamp("2026-01-01")).dt.days.astype(float)
+    users["ordered_before"] = (users.pre_orders > 0).astype(float)
     free = users[users.experiment_group == "free_delivery"].reset_index(drop=True)
     ctrl = users[users.experiment_group == "control"].reset_index(drop=True)
     nf, nc = len(free), len(ctrl)
@@ -124,10 +147,10 @@ def main():
     bal_rows.append(["Orders per user, weeks 1 to 8", ctrl.pre_orders.mean(), free.pre_orders.mean(), d, lo, hi, p])
     d, lo, hi, p = welch(free.pre_gmv.values, ctrl.pre_gmv.values)
     bal_rows.append(["GMV per user, weeks 1 to 8 (Rs)", ctrl.pre_gmv.mean(), free.pre_gmv.mean(), d, lo, hi, p])
-    sd_f = (free.signup_date - pd.Timestamp("2026-01-01")).dt.days.values.astype(float)
-    sd_c = (ctrl.signup_date - pd.Timestamp("2026-01-01")).dt.days.values.astype(float)
-    d, lo, hi, p = welch(sd_f, sd_c)
-    bal_rows.append(["Signup day (days since 1 Jan 2026)", sd_c.mean(), sd_f.mean(), d, lo, hi, p])
+    for label, m in (("Share of users who ordered before launch", "ordered_before"),
+                     ("Signup day (days since 1 Jan 2026)", "signup_day")):
+        d, lo, hi, p = welch(free[m].values, ctrl[m].values)
+        bal_rows.append([label, ctrl[m].mean(), free[m].mean(), d, lo, hi, p])
     city_tab = pd.crosstab(users.city, users.experiment_group)
     city_p = stats.chi2_contingency(city_tab).pvalue
     bal_cols = ["measure", "control", "free_delivery", "difference", "ci95_low", "ci95_high", "p_value"]
@@ -171,6 +194,16 @@ def main():
                      100 * np.percentile(aov_rep_f / aov_rep_c - 1, 97.5)])
     eff_cols = ["metric", "control", "free_delivery", "difference", "ci95_low", "ci95_high",
                 "p_value", "lift_pct", "lift_ci95_low_pct", "lift_ci95_high_pct"]
+
+    # ---- 3b. The same effects, adjusted for what differed before launch --------
+    adj_rows = []
+    for label, m in (metrics[0], metrics[2], metrics[3]):
+        base = ctrl[m].mean()
+        d, lo, hi, p = adjusted_gap(users, m)
+        adj_rows.append([label, free[m].mean() - base, d, lo, hi, p, 100 * (free[m].mean() / base - 1),
+                         100 * d / base, 100 * lo / base, 100 * hi / base])
+    adj_cols = ["metric", "difference_plain", "difference_adjusted", "ci95_low", "ci95_high", "p_value",
+                "lift_plain_pct", "lift_adjusted_pct", "lift_ci95_low_pct", "lift_ci95_high_pct"]
 
     # ---- 4. CUPED: same questions, less noise --------------------------------
     cup_rows = []
@@ -240,6 +273,22 @@ def main():
         ["Total effect on variable margin, free group over 8 weeks (Rs)", d_m * nf],
     ]
 
+    # ---- 6b. The lift free delivery needed, against the lift it got -----------
+    # A free order earns less than a paid one, so the free group must order more often
+    # just to earn the same per user:  lift needed = paid margin / free margin - 1.
+    # The three parts below add up to the difference in margin per user.
+    need_rows = []
+    rate_c, rate_f = ctrl.night_orders.mean(), free.night_orders.mean()
+    for label, m in (("before refunds", "night_margin_before_refund"), ("refunds in full", "night_margin_after_refund")):
+        paid_order, free_order = ctrl[m].sum() / ctrl.night_orders.sum(), free[m].sum() / free.night_orders.sum()
+        need_rows.append([label, paid_order, free_order, 100 * (paid_order / free_order - 1),
+                          100 * (rate_f / rate_c - 1), max(r[3] for r in wk_rows),
+                          -FEE * rate_c, (rate_f - rate_c) * free_order,
+                          rate_c * (free_order + FEE - paid_order), free[m].mean() - ctrl[m].mean()])
+    need_cols = ["margin", "margin_per_paid_order", "margin_per_free_order", "lift_needed_pct", "lift_got_pct",
+                 "best_week_lift_pct", "fee_waived_per_user", "extra_orders_per_user", "other_order_differences_per_user",
+                 "difference_per_user"]
+
     # ---- 7. Second method for Q12: straight from orders_clean -----------------
     o = pd.read_parquet(m2.CLEAN_DIR / "orders_clean.parquet")
     a = pd.read_parquet(m2.CLEAN_DIR / "experiment_assignment.parquet")
@@ -258,7 +307,8 @@ def main():
     (OUT_DIR / "experiment").mkdir(exist_ok=True)
     tables = {"srm": (srm_cols, srm_rows), "balance": (bal_cols, bal_rows),
               "effects": (eff_cols, eff_rows), "cuped": (cup_cols, cup_rows),
-              "weekly": (wk_cols, wk_rows), "payback": (["item", "value"], pay_rows)}
+              "weekly": (wk_cols, wk_rows), "payback": (["item", "value"], pay_rows),
+              "adjusted": (adj_cols, adj_rows), "breakeven_lift": (need_cols, need_rows)}
     for name, (cols, rows) in tables.items():
         with open(OUT_DIR / "experiment" / f"{name}.csv", "w", newline="") as f:
             w = csv.writer(f)
@@ -311,8 +361,10 @@ def write_report(tables, nov, city_p, city_tab, nf, nc, extra_orders, cost_per_e
         f.write("## 2. Were the groups alike before launch?\n\n")
         f.write(md4(*tables["balance"]) + "\n\n")
         off = [r for r in tables["balance"][1] if r[6] < 0.05]
-        f.write((" ".join(f"{r[0]} differs between the groups by {r[3]:.1f} (p = {r[6]:.2g})." for r in off)
-                 + " This is flagged, not corrected; the other measures match." if off
+        f.write(("Not everything matches: " + "; ".join(
+                 f"{r[0][0].lower()}{r[0][1:]}, {fmt4(r[2])} free against {fmt4(r[1])} control (p = {r[6]:.2g})" for r in off)
+                 + ". Average orders and average GMV per user do match. The gaps are small, and section 3 shows the "
+                 "results adjusted for them." if off
                  else "None of these measures differs between the groups.") + "\n\n")
         f.write(f"City mix by group (chi-square p = {city_p:.2g}):\n\n")
         f.write(md4(["city"] + list(city_tab.columns),
@@ -321,6 +373,13 @@ def write_report(tables, nov, city_p, city_tab, nf, nc, extra_orders, cost_per_e
         f.write(md4(*tables["effects"]) + "\n\n")
         f.write(f"Day orders per user: {day[1]:.3f} (control) vs {day[2]:.3f} (free), "
                 f"p = {day[6]:.2g} ({sig(day[6])}). No sign that free night delivery took orders away from the day.\n\n")
+        a = tables["adjusted"][1][0]
+        f.write("### Adjusted for the differences before launch\n\n")
+        f.write("The same effects from a regression that compares users who are alike on signup date, number of "
+                "earlier orders, having ordered before launch or not, and city.\n\n")
+        f.write(md4(*tables["adjusted"]) + "\n\n")
+        f.write(f"The lift is {a[7]:+.2f}% adjusted against {a[6]:+.2f}% plain, so the differences before launch do "
+                "not explain the result. Question 12 keeps the plain figure.\n\n")
         f.write("## 4. CUPED (same questions, less noise)\n\n")
         f.write(md4(*tables["cuped"]) + "\n\n")
         vr = max(r[7] for r in tables["cuped"][1])
@@ -343,7 +402,17 @@ def write_report(tables, nov, city_p, city_tab, nf, nc, extra_orders, cost_per_e
         f.write("## 6. Does the extra volume pay for the fee given up?\n\n")
         f.write(md4(*tables["payback"]) + "\n\n")
         f.write("Margin here is variable margin (net revenue - rider - packaging - refund). "
-                "The Rs 2,300 store cost is fixed and the same in both groups, so it is left out.\n")
+                "The Rs 2,300 store cost is fixed and the same in both groups, so it is left out.\n\n")
+        n_ = tables["breakeven_lift"][1]
+        f.write("### The lift it needed, against the lift it got\n\n")
+        f.write(md4(*tables["breakeven_lift"]) + "\n\n")
+        f.write(f"A free order earns Rs {n_[0][2]:.2f} before refunds and a paid one Rs {n_[0][1]:.2f}, so the free group "
+                f"had to order {n_[0][3]:.1f}% more often to earn the same per user ({n_[1][3]:.1f}% with refunds in full). "
+                f"It ordered {n_[0][4]:.2f}% more often, and {n_[0][5]:.1f}% more in its best week.\n\n")
+        f.write(f"Before refunds, per user: Rs {n_[0][6]:.2f} of fee waived on orders that would have come anyway, "
+                f"Rs {n_[0][7]:+.2f} from the extra orders, Rs {n_[0][8]:+.2f} because the orders themselves differ a "
+                f"little, in total Rs {n_[0][9]:.2f}. The {needed_extra:,.0f} extra orders in the table above are the same "
+                "idea with only the fee counted.\n")
 
 
 if __name__ == "__main__":

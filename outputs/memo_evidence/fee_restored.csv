@@ -1,0 +1,5 @@
+city,actual_orders_per_store_night,expected_orders_with_fee,contribution_with_fee,breakeven_no_refund,breakeven_commission_only,breakeven_full_refund
+Bengaluru,45.0,42.6,62.65,36.7,38.5,46.6
+Mumbai,40.1,36.7,61.68,37.3,39.2,47.6
+Hyderabad,22.6,21.5,62.77,36.6,38.2,44.9
+Gurugram,23.4,21.1,61.3,37.5,39.3,47.5

@@ -1,0 +1,3 @@
+period,orders,shortest_promise,longest_promise,within_own_promise_pct,within_10_min_pct,within_15_min_pct,median_minutes
+night,29343,15,15,80.31,28.35,80.31,13.0
+day,144383,10,10,66.58,66.58,96.79,9.0

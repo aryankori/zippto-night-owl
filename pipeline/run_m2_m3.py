@@ -31,8 +31,11 @@ CLEAN_TABLES = ["orders_clean", "refunds_clean", "customers", "stores", "riders"
 M2_FILES = ["01_cost_inputs.sql", "02_night_store_cost.sql",
             "03_order_economics.sql", "04_margin_cuts.sql"]
 MEMO_FILES = ["01_weekly_night_volume.sql", "02_day_orders_before_after.sql",
-              "03_breakeven_by_city.sql", "04_refund_treatment.sql"]
-MEMO_EXPORTS = ["weekly_night_volume", "day_orders_before_after", "breakeven_by_city", "refund_treatment"]
+              "03_breakeven_by_city.sql", "04_refund_treatment.sql", "05_fee_restored.sql",
+              "06_paid_margin_by_city.sql", "07_all_hours_margin.sql",
+              "08_on_time_same_limit.sql", "09_fewer_stores.sql"]
+MEMO_EXPORTS = ["weekly_night_volume", "day_orders_before_after", "breakeven_by_city", "refund_treatment",
+                "fee_restored", "paid_margin_by_city", "all_hours_margin", "on_time_same_limit", "fewer_stores"]
 M2_EXPORTS = ["margin_waterfall", "margin_by_band", "margin_by_city",
               "night_store_cost_summary", "city_empty_night_cost"]
 
@@ -154,7 +157,7 @@ def main():
         raise SystemExit("M1 numbers no longer match: " + "; ".join(mismatches))
 
     write_unit_economics(tables)
-    write_answers(answers)
+    write_answers(answers, tables["on_time_same_limit"])
 
     if failed:
         raise SystemExit(f"{len(failed)} M2 check(s) failed; see outputs/m2_checks.csv")
@@ -211,6 +214,20 @@ def write_unit_economics(tables):
         f.write(md_table(*tables["city_empty_night_cost"]) + "\n\n")
         f.write("## Break-even orders per store-night (memo evidence)\n\n")
         f.write(md_table(*tables["breakeven_by_city"]) + "\n\n")
+        f.write("## If every night order pays the Rs 25 fee again (memo evidence)\n\n")
+        f.write("Expected orders use the control group's night orders per user for every assigned user. "
+                "Break-even is shown for the three ways of counting a refund.\n\n")
+        f.write(md_table(*tables["fee_restored"]) + "\n\n")
+        f.write("## The same orders with fewer night stores (memo evidence)\n\n")
+        f.write("Four weeks, everyone pays Rs 25. This assumes that every customer of a closed store orders from "
+                "the stores that stay open; that has not been tested. The last two columns are the share of the "
+                "expected orders the city must keep to break even (over 100 means it must grow).\n\n")
+        f.write(md_table(*tables["fewer_stores"]) + "\n\n")
+        f.write("## Night margin per order: customers who pay the fee against the free group (memo evidence)\n\n")
+        f.write(md_table(*tables["paid_margin_by_city"]) + "\n\n")
+        f.write("## Free night delivery and margin per user over all hours, day and night (memo evidence)\n\n")
+        f.write("Rs per assigned user over 8 weeks, before the night store cost, which both groups share.\n\n")
+        f.write(md_table(*tables["all_hours_margin"]) + "\n\n")
         f.write("## Does the verdict depend on how a refund is counted? (memo evidence)\n\n")
         f.write("Three readings: none (the question 6 definition), commission only (a refund reverses "
                 "Zippto's 22% share), full (the whole refunded amount is lost).\n\n")
@@ -221,7 +238,9 @@ def write_unit_economics(tables):
         f.write(md_table(*tables["day_orders_before_after"]) + "\n")
 
 
-def write_answers(answers):
+def write_answers(answers, same_limit):
+    limit = {r[0]: dict(zip(same_limit[0], r)) for r in same_limit[1]}
+    night, day = limit["night"], limit["day"]
     with open(OUT_DIR / "answers.md", "w") as f:
         f.write("# Answers to the business questions (Q1 to Q12)\n\n")
         f.write("Q12 is the experiment headline; its confidence intervals are in outputs/experiment.md. Queries are in `sql/questions/`. "
@@ -230,6 +249,11 @@ def write_answers(answers):
         for key, title in QUESTIONS.items():
             cols, rows = answers[key]
             f.write(f"| {int(key[1:])} | {title} | {short_answer(cols, rows)} | `sql/questions/{key}.sql` |\n")
+        f.write(f"\n**Read question 5 with care.** Night has the higher on-time share because its promise is longer: "
+                f"{night['longest_promise']} minutes against {day['longest_promise']} by day. Within the same 10 minutes, "
+                f"night delivers {night['within_10_min_pct']:.2f}% and day {day['within_10_min_pct']:.2f}%; the median "
+                f"delivery takes {night['median_minutes']:.0f} minutes at night and {day['median_minutes']:.0f} by day "
+                f"(`sql/memo_evidence/08_on_time_same_limit.sql`).\n")
         f.write("\n## Detail\n")
         for key, title in QUESTIONS.items():
             cols, rows = answers[key]

@@ -37,4 +37,4 @@ The two groups chose themselves, so this alone cannot prove cause. The experimen
 | Repeat rate, actual (%) | 85.72 |
 | Repeat rate if orders came at random at one shared rate (%) | 85.68 |
 
-The night repeat rate is 85.72%. If every night customer ordered at random at one shared rate (3.13 orders in 8 weeks), it would be 85.68%. The actual rate is the same as chance would give, so it is not evidence of a habit. A high repeat rate follows from customers averaging 3.27 night orders each.
+The night repeat rate is 85.72%. If every night customer ordered at random at one shared rate (3.13 orders in 8 weeks), it would be 85.68%. The actual rate is the same as chance would give, so the repeat rate is no evidence of a habit beyond the average itself. It is high because night customers average 3.27 night orders each.

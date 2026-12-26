@@ -34,6 +34,7 @@ SELECT
     round(sum(margin_after_refund), 2),
     round(sum(margin_after_refund) / 56, 0)
 FROM order_econ
-WHERE is_night;
+WHERE is_night
+ORDER BY city = 'All cities', actual_orders_per_store_night DESC;   -- fixed row order on every run
 
 SELECT count(*) AS rows_created FROM breakeven_by_city;
